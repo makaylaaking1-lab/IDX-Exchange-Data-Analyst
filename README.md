@@ -70,3 +70,15 @@ Engineering the key market indicators that power the Tableau dashboards.
 - Added school districts using the properties' latitude and longitude values.
 - Created key metrics.
 - Generated summary statistics for different market segments.
+
+## Tableau Dashboards
+
+**[Market Analysis](https://public.tableau.com/app/profile/makayla.king6268/viz/market_analysis_17960703506450/MonthlyMedianClosePrice)**
+Monthly median close price, average days on market, average close-to-original-list
+ratio, new listings, and closed sales volume, plus a comparison of 30-year mortgage
+rates against closing activity.
+
+**[Competitive Analysis](https://public.tableau.com/app/profile/makayla.king6268/viz/competitive_analysis_17960680638960/OfficeVolumevs_DaysonMarket)**
+Top 100 listing agents and top 100 listing offices by closed dollar volume, median
+price and sales count by ZIP code, and an analysis of office scale against median
+days on market.
