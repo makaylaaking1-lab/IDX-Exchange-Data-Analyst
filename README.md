@@ -79,7 +79,7 @@ Outlier detection and data quality checks.
 - Used the IQR method to detect outliers and remove the ones that fell outside of the statistical range. Saved as a second dataset.
 - Built analysis-ready filtered datasets while preserving raw records.
 
-## Tableau Dashboards
+# Tableau Dashboards
 
 **[Market Analysis](https://public.tableau.com/app/profile/makayla.king6268/viz/market_analysis_17960703506450/MonthlyMedianClosePrice)**
 Monthly median close price, average days on market, average close-to-original-list
