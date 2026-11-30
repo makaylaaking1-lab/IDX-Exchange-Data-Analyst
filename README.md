@@ -71,6 +71,14 @@ Engineering the key market indicators that power the Tableau dashboards.
 - Created key metrics.
 - Generated summary statistics for different market segments.
 
+# Week 7
+Outlier detection and data quality checks.
+
+## Week 7 Tasks
+- Flagged extreme values first, saved that as a dataset without removing anything.
+- Used the IQR method to detect outliers and remove the ones that fell outside of the statistical range. Saved as a second dataset.
+- Built analysis-ready filtered datasets while preserving raw records.
+
 ## Tableau Dashboards
 
 **[Market Analysis](https://public.tableau.com/app/profile/makayla.king6268/viz/market_analysis_17960703506450/MonthlyMedianClosePrice)**
