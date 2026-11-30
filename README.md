@@ -78,6 +78,7 @@ Outlier detection and data quality checks.
 - Flagged extreme values first, saved that as a dataset without removing anything.
 - Used the IQR method to detect outliers and remove the ones that fell outside of the statistical range. Saved as a second dataset.
 - Built analysis-ready filtered datasets while preserving raw records.
+- saved datasets: `listings_filtered`, `listings_flagged`, `sold_filtered`, `sold_flagged`.
 
 # Tableau Dashboards
 
