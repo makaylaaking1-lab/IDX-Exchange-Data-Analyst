@@ -1,0 +1,149 @@
+"""
+Week 7 - Outlier Detection and Data Quality
+
+Applies IQR filtering to ClosePrice, LivingArea and DaysOnMarket.
+Outliers are FLAGGED, not deleted. Two datasets are saved:
+  - *_flagged.csv   every row, with outlier flag columns added
+  - *_filtered.csv  only rows with no outlier flags (analysis-ready)
+
+A before/after comparison of row counts and medians is printed.
+
+Input:  sold_week6.csv, listings_week6.csv   (from Week 6)
+Output: sold_flagged.csv,  sold_filtered.csv
+        listings_flagged.csv, listings_filtered.csv
+"""
+
+import pandas as pd
+
+# --- Settings ---------------------------------------------------------------
+IN_DIR = r"C:/Users/makay/OneDrive/Documents/IDX Internship/new csv/week 6"
+OUT_DIR = r"C:/Users/makay/OneDrive/Documents/IDX Internship/new csv/week 7"
+
+FILES = [
+    ("sold_week6.csv", "sold", "SOLD"),
+    ("listings_week6.csv", "listings", "LISTINGS"),
+]
+
+# Fields the deliverable names for IQR filtering
+IQR_FIELDS = ["ClosePrice", "LivingArea", "DaysOnMarket"]
+
+IQR_MULTIPLIER = 1.5
+
+pd.set_option("display.width", 220)
+pd.set_option("display.max_columns", 50)
+
+
+def iqr_bounds(series, multiplier=IQR_MULTIPLIER):
+    """Return the lower and upper IQR fences for a numeric series."""
+    q1 = series.quantile(0.25)
+    q3 = series.quantile(0.75)
+    iqr = q3 - q1
+    return q1 - multiplier * iqr, q3 + multiplier * iqr, q1, q3, iqr
+
+
+def process(infile, stem, label):
+    print(f"\n{'=' * 78}\n{label}\n{'=' * 78}")
+
+    df = pd.read_csv(IN_DIR + "\\" + infile, low_memory=False)
+    rows_before = len(df)
+    print(f"Rows in: {rows_before:,}")
+
+    # ------------------------------------------------------------------
+    # 1. IQR bounds and outlier flags
+    #    A missing value is not an outlier, so NaN comparisons are
+    #    resolved to False. In listings most ClosePrice values are blank
+    #    because the property has not sold - those rows are left alone.
+    # ------------------------------------------------------------------
+    print(f"\nIQR BOUNDS (multiplier {IQR_MULTIPLIER})")
+
+    flag_cols = []
+
+    for field in IQR_FIELDS:
+        if field not in df.columns:
+            print(f"   {field}: not present")
+            continue
+
+        s = pd.to_numeric(df[field], errors="coerce")
+        lower, upper, q1, q3, iqr = iqr_bounds(s)
+
+        flag = f"outlier_{field.lower()}_flag"
+        df[flag] = ((s < lower) | (s > upper)).fillna(False)
+        flag_cols.append(flag)
+
+        n_flag = df[flag].sum()
+        n_valid = s.notna().sum()
+        print(f"\n   {field}")
+        print(f"      Q1 {q1:,.2f}   Q3 {q3:,.2f}   IQR {iqr:,.2f}")
+        print(f"      bounds: [{lower:,.2f}, {upper:,.2f}]")
+        print(f"      min {s.min():,.2f}   max {s.max():,.2f}")
+        print(f"      flagged: {n_flag:,} of {n_valid:,} non-null "
+              f"({n_flag / n_valid * 100:.2f}%)")
+
+    # Any-outlier flag: the column the filtered dataset is built from
+    df["any_outlier_flag"] = df[flag_cols].any(axis=1)
+    n_any = df["any_outlier_flag"].sum()
+    print(f"\n   any_outlier_flag: {n_any:,} rows "
+          f"({n_any / len(df) * 100:.2f}%)")
+
+    # ------------------------------------------------------------------
+    # 2. Build the filtered dataset
+    # ------------------------------------------------------------------
+    filtered = df[~df["any_outlier_flag"]].copy()
+
+    # ------------------------------------------------------------------
+    # 3. Before / after comparison
+    # ------------------------------------------------------------------
+    print("\nBEFORE / AFTER COMPARISON")
+    print(f"   rows before filtering: {len(df):,}")
+    print(f"   rows after filtering:  {len(filtered):,}")
+    print(f"   rows removed:          {len(df) - len(filtered):,} "
+          f"({(len(df) - len(filtered)) / len(df) * 100:.2f}%)")
+
+    compare_fields = IQR_FIELDS + [
+        "ListPrice", "OriginalListPrice", "PricePerSqFt",
+        "PriceRatio", "CloseToOriginalListRatio",
+    ]
+    compare_fields = [f for f in compare_fields if f in df.columns]
+
+    rows = []
+    for field in compare_fields:
+        before = pd.to_numeric(df[field], errors="coerce")
+        after = pd.to_numeric(filtered[field], errors="coerce")
+        rows.append({
+            "field": field,
+            "median_before": round(before.median(), 2),
+            "median_after": round(after.median(), 2),
+            "pct_change": round(
+                (after.median() - before.median()) / before.median() * 100, 2
+            ) if before.median() else None,
+            "mean_before": round(before.mean(), 2),
+            "mean_after": round(after.mean(), 2),
+            "max_before": round(before.max(), 2),
+            "max_after": round(after.max(), 2),
+        })
+
+    comparison = pd.DataFrame(rows).set_index("field")
+    print("\n   Median and mean, before vs after filtering:")
+    print(comparison.to_string())
+
+    # ------------------------------------------------------------------
+    # 4. Save both datasets
+    # ------------------------------------------------------------------
+    flagged_name = f"{stem}_flagged.csv"
+    filtered_name = f"{stem}_filtered.csv"
+
+    df.to_csv(OUT_DIR + "\\" + flagged_name, index=False)
+    filtered.to_csv(OUT_DIR + "\\" + filtered_name, index=False)
+
+    print(f"\n   Saved {flagged_name}:  {len(df):,} rows x {df.shape[1]} columns "
+          "(all records, flags added)")
+    print(f"   Saved {filtered_name}: {len(filtered):,} rows x "
+          f"{filtered.shape[1]} columns (outliers excluded)")
+
+    return df, filtered, comparison
+
+
+for infile, stem, label in FILES:
+    process(infile, stem, label)
+
+print("\nDone.")
